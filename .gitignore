@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 evidence/raw/
+*.egg-info/
+build/

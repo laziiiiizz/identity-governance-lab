@@ -3,7 +3,7 @@
 How a regulated company controls access: HR data drives joiner, mover and leaver changes in Active Directory through the open-source IGA tool midPoint; separation-of-duties rules block toxic combinations; managers certify access every quarter; and a Python tool builds the evidence pack an auditor asks for.
 
 ## Status
-Planning complete. Build starts after the homelab domain is running.
+In progress. midPoint runs in Docker with the HR file as its source; Active Directory is added as a target once the homelab domain exists.
 
 ## Layout
 | Folder | Contents |
