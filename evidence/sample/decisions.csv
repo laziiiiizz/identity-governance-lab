@@ -1,0 +1,57 @@
+empNo,role,reviewer,outcome
+E1011,Accounts Payable Clerk,E1003,keep
+E1011,Finance,E1003,keep
+E1011,Payments Approver,E1003,revoke
+E1012,Payments Approver,E1003,keep
+E1012,Finance,E1003,keep
+E1014,Operations Analyst,E1005,keep
+E1014,Operations,E1005,keep
+E1016,Systems Administrator,E1006,keep
+E1016,IT,E1006,keep
+E1017,Service Desk Analyst,E1006,keep
+E1017,IT,E1006,keep
+E1018,HR Generalist,E1008,keep
+E1018,HR,E1008,keep
+E1019,Trader,E1010,keep
+E1019,Trading,E1010,keep
+E1021,Finance,E1003,keep
+E1022,Payments Approver,E1003,keep
+E1022,Finance,E1003,keep
+E1024,Operations Analyst,E1005,keep
+E1024,Operations,E1005,keep
+E1026,Systems Administrator,E1006,keep
+E1026,IT,E1006,keep
+E1027,Service Desk Analyst,E1006,keep
+E1027,IT,E1006,keep
+E1028,HR Generalist,E1008,keep
+E1028,HR,E1008,keep
+E1029,Trader,E1010,keep
+E1029,Trading,E1010,keep
+E1031,Accounts Payable Clerk,E1003,keep
+E1031,Finance,E1003,keep
+E1032,Payments Approver,E1003,keep
+E1032,Finance,E1003,keep
+E1034,Operations Analyst,E1005,keep
+E1034,Operations,E1005,keep
+E1036,Systems Administrator,E1006,keep
+E1036,IT,E1006,keep
+E1037,Service Desk Analyst,E1006,keep
+E1037,IT,E1006,keep
+E1038,HR Generalist,E1008,keep
+E1038,HR,E1008,keep
+E1039,Trader,E1010,keep
+E1039,Trading,E1010,keep
+E1041,Accounts Payable Clerk,E1003,keep
+E1041,Finance,E1003,keep
+E1042,Payments Approver,E1003,keep
+E1042,Finance,E1003,keep
+E1044,Operations Analyst,E1005,keep
+E1044,Operations,E1005,keep
+E1046,Systems Administrator,E1006,keep
+E1046,IT,E1006,keep
+E1047,Service Desk Analyst,E1006,keep
+E1047,IT,E1006,keep
+E1048,HR Generalist,E1008,keep
+E1048,HR,E1008,keep
+E1049,Trader,E1010,keep
+E1049,Trading,E1010,keep

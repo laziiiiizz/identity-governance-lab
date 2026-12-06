@@ -12,6 +12,25 @@ In progress. midPoint runs in Docker with the HR file as its source; Active Dire
 | `midpoint/` | Resources, roles, SoD policies and certification definitions |
 | `evidence_pack/` | Python package that assembles audit evidence |
 | `tests/` | pytest suite |
-| `docs/` | Control narrative, risk-control matrix, runbooks |
+| `docs/` | [Risk and control matrix](docs/rcm.md) |
+| `evidence/sample/` | Sample review inputs and the [report](evidence/sample/report.md) they produce |
+
+## Sample evidence pack
+
+The sample review has planted problems: a clerk who also approves payments, a revoke that was never carried out, and an item nobody reviewed. The pack finds them, plus both leavers who still hold access:
+
+```powershell
+uv run python -m evidence_pack.package --hr hr/employees.csv --access evidence/sample/access.csv `
+  --decisions evidence/sample/decisions.csv --after evidence/sample/after.csv
+```
+
+Result: **5 exceptions** across leavers, separation of duties, missing decisions and unrevoked access.
+
+## Run locally
+
+```powershell
+uv run pytest
+uv run python -m evidence_pack.feed_check hr/employees.csv
+```
 
 All people and data in this lab are fake.
