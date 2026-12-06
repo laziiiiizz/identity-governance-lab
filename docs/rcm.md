@@ -17,4 +17,11 @@ An auditor relies on the review only if its population is complete and accurate.
 
 ## Status
 
-IG-06 and the retest logic run in CI. IG-01 to IG-05 run in midPoint and are not yet configured.
+| Control | State | Gap |
+|---|---|---|
+| IG-01 | HR import creates the 50 identities; re-import adds none | Accounts created outside HR are found by the pack, not blocked |
+| IG-02 | `Terminated` disables the identity; a daily task removes its roles | Up to one day between HR leaving date and role removal |
+| IG-03 | Exclusion rule refuses the toxic assignment (HTTP 409) | A role assigned while its exclusion target was missing slipped through; IG-04 caught it |
+| IG-04 | Campaign over the two payment roles | Reviewer is `administrator`, not the manager, until the org structure exists |
+| IG-05 | Automated remediation configured | Not yet run against a revoke decision |
+| IG-06 | `feed_check` in CI | None |

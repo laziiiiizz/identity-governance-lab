@@ -1,0 +1,24 @@
+<!-- Pattern from midPoint 4.11 doc/samples/resources/sap/task-import-profiles.xml -->
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+      oid="eb33e552-48dd-4132-ad9c-9dbabec4a109">
+    <name>Import HR feed</name>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+    <executionState>runnable</executionState>
+    <objectRef oid="434860a4-8dc5-4928-895d-47b8ca254984" type="c:ResourceType"/>
+    <schedule>
+        <recurrence>single</recurrence>
+    </schedule>
+    <activity>
+        <work>
+            <import>
+                <resourceObjects>
+                    <resourceRef oid="434860a4-8dc5-4928-895d-47b8ca254984"/>
+                    <kind>account</kind>
+                    <objectclass>ri:AccountObjectClass</objectclass>
+                </resourceObjects>
+            </import>
+        </work>
+    </activity>
+</task>

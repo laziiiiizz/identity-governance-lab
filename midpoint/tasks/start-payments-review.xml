@@ -1,0 +1,18 @@
+<!-- certificationStartCampaign activity: midPoint 4.9+ common-tasks-3.xsd -->
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      oid="09fb28f6-5a07-4523-9dee-7418f5258787">
+    <name>Start payments roles review</name>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+    <executionState>runnable</executionState>
+    <schedule>
+        <recurrence>single</recurrence>
+    </schedule>
+    <activity>
+        <work>
+            <certificationStartCampaign>
+                <certificationCampaignRef oid="65bd14f9-04e0-4909-8bfe-a0894f6aacc1" type="c:AccessCertificationCampaignType"/>
+            </certificationStartCampaign>
+        </work>
+    </activity>
+</task>

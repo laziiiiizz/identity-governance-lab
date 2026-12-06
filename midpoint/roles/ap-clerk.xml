@@ -1,0 +1,20 @@
+<!-- Exclusion pattern from midPoint 4.11 doc/samples/certification/sod/a-test-2a.xml and roles/role-judge.xml -->
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      oid="8589166e-d10b-4dce-82e0-ce8454a27673">
+    <name>Accounts Payable Clerk</name>
+    <description>Enters supplier invoices for payment</description>
+    <assignment>
+        <!-- SoD IG-03: whoever enters a payment must not approve it -->
+        <policyRule>
+            <name>sod-payments</name>
+            <policyConstraints>
+                <exclusion>
+                    <targetRef oid="1fbfcfaf-1df4-4533-a31d-c145942c8c1e" type="RoleType"/>
+                </exclusion>
+            </policyConstraints>
+            <policyActions>
+                <enforcement/>
+            </policyActions>
+        </policyRule>
+    </assignment>
+</role>

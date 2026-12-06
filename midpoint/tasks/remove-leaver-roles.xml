@@ -1,0 +1,44 @@
+<!-- IG-02. Pattern from midPoint 4.11 doc/samples/tasks/bulk-actions/modify-selected-users-unassign-role.xml -->
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3"
+      oid="6bd6b703-e4fb-4b3d-a07b-51c8706dfdfc">
+    <name>Remove roles from leavers</name>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+    <!-- Built-in "User-submitted task": runs under the owner's profile; without it bulk actions get "prohibitive" -->
+    <assignment>
+        <!-- Iterative action task: the structural archetype midPoint gives this activity anyway -->
+        <targetRef oid="00000000-0000-0000-0000-000000000509" type="c:ArchetypeType"/>
+    </assignment>
+    <assignment>
+        <targetRef oid="d515f699-b7dd-4649-9703-a7c02afa1537" type="c:ArchetypeType"/>
+    </assignment>
+    <executionState>runnable</executionState>
+    <schedule>
+        <recurrence>recurring</recurrence>
+        <interval>86400</interval>
+    </schedule>
+    <activity>
+        <work>
+            <iterativeScripting>
+                <objects>
+                    <type>UserType</type>
+                    <query>
+                        <q:filter>
+                            <q:text>activation/administrativeStatus = "disabled"</q:text>
+                        </q:filter>
+                    </query>
+                </objects>
+                <scriptExecutionRequest>
+                    <!-- Roles only: the Person archetype is an assignment too and must stay -->
+                    <s:unassign>
+                        <s:filter>
+                            <q:text>targetRef matches (targetType = RoleType)</q:text>
+                        </s:filter>
+                    </s:unassign>
+                </scriptExecutionRequest>
+            </iterativeScripting>
+        </work>
+    </activity>
+</task>

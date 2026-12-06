@@ -1,0 +1,5 @@
+<role xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      oid="1fbfcfaf-1df4-4533-a31d-c145942c8c1e">
+    <name>Payments Approver</name>
+    <description>Approves outgoing payments</description>
+</role>

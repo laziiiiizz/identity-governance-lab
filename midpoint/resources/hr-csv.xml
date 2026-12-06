@@ -1,0 +1,129 @@
+<!-- Adapted from midPoint 4.11 doc/samples/resources/csv/resource-csv-hr.xml for hr/employees.csv -->
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          oid="434860a4-8dc5-4928-895d-47b8ca254984">
+    <name>HR feed</name>
+    <description>Authoritative source: creates, updates and disables identities</description>
+    <connectorRef>
+        <filter>
+            <q:text>connectorType = "com.evolveum.polygon.connector.csv.CsvConnector"</q:text>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3">
+        <icfc:configurationProperties
+                xmlns:cfg="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-csv/com.evolveum.polygon.connector.csv.CsvConnector">
+            <cfg:multivalueDelimiter>;</cfg:multivalueDelimiter>
+            <cfg:fieldDelimiter>,</cfg:fieldDelimiter>
+            <cfg:quote>"</cfg:quote>
+            <cfg:filePath>/opt/midpoint/var/hr/employees.csv</cfg:filePath>
+            <cfg:encoding>utf-8</cfg:encoding>
+            <cfg:uniqueAttribute>empNo</cfg:uniqueAttribute>
+            <!-- The feed is mounted read-only; without this the connector fails trying to open it for writing -->
+            <cfg:readOnly>true</cfg:readOnly>
+            <cfg:tmpFolder>/opt/midpoint/var/tmp</cfg:tmpFolder>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+    <schemaHandling>
+        <objectType>
+            <displayName>HR record</displayName>
+            <default>true</default>
+            <objectClass>ri:AccountObjectClass</objectClass>
+            <kind>account</kind>
+            <focus>
+                <archetypeRef oid="00000000-0000-0000-0000-000000000702"/>
+            </focus>
+            <attribute>
+                <ref>ri:empNo</ref>
+                <inbound>
+                    <name>empNo to name</name>
+                    <target><path>$focus/name</path></target>
+                </inbound>
+                <inbound>
+                    <name>empNo to personalNumber</name>
+                    <target><path>$focus/personalNumber</path></target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:givenName</ref>
+                <inbound>
+                    <target><path>$focus/givenName</path></target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:familyName</ref>
+                <inbound>
+                    <target><path>$focus/familyName</path></target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:email</ref>
+                <inbound>
+                    <target><path>$focus/emailAddress</path></target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:department</ref>
+                <inbound>
+                    <target><path>$focus/organizationalUnit</path></target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:title</ref>
+                <inbound>
+                    <target><path>$focus/title</path></target>
+                </inbound>
+            </attribute>
+            <correlation>
+                <correlators>
+                    <items>
+                        <name>Employee number</name>
+                        <item><ref>personalNumber</ref></item>
+                    </items>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <reaction>
+                    <situation>linked</situation>
+                    <actions><synchronize/></actions>
+                </reaction>
+                <reaction>
+                    <situation>unmatched</situation>
+                    <actions><addFocus/></actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions><link/></actions>
+                </reaction>
+                <reaction>
+                    <situation>deleted</situation>
+                    <actions><deleteFocus/></actions>
+                </reaction>
+            </synchronization>
+            <activation>
+                <administrativeStatus>
+                    <inbound>
+                        <expression><asIs/></expression>
+                    </inbound>
+                </administrativeStatus>
+            </activation>
+            <!-- Unmanaged mark: midPoint reads HR but never writes back to it -->
+            <defaultOperationPolicy>
+                <policyRef oid="00000000-0000-0000-0000-000000000805"/>
+            </defaultOperationPolicy>
+        </objectType>
+    </schemaHandling>
+    <capabilities xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+        <configured>
+            <!-- Leavers: status Terminated maps to a disabled identity -->
+            <cap:activation>
+                <cap:enabled>true</cap:enabled>
+                <cap:status>
+                    <cap:attribute>ri:status</cap:attribute>
+                    <cap:enableValue>Active</cap:enableValue>
+                    <cap:disableValue>Terminated</cap:disableValue>
+                </cap:status>
+            </cap:activation>
+        </configured>
+    </capabilities>
+</resource>

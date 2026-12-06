@@ -1,0 +1,45 @@
+<!-- Fields the GUI copies from the definition when it creates a campaign; midPoint REST has no create-campaign call -->
+<accessCertificationCampaign xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                             xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                             oid="65bd14f9-04e0-4909-8bfe-a0894f6aacc1">
+    <name>Payments roles review 1</name>
+    <definitionRef oid="edf9ead9-c7b7-4494-9577-282a949d136b" type="c:AccessCertificationDefinitionType"/>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+    <handlerUri>http://midpoint.evolveum.com/xml/ns/public/certification/handlers-3#direct-assignment</handlerUri>
+    <scopeDefinition xsi:type="c:AccessCertificationAssignmentReviewScopeType">
+        <objectType>UserType</objectType>
+        <itemSelectionExpression>
+            <script>
+                <language>http://midpoint.evolveum.com/xml/ns/public/expression/language#mel</language>
+                <code>
+                    assignment.targetRef.oid in ['8589166e-d10b-4dce-82e0-ce8454a27673', '1fbfcfaf-1df4-4533-a31d-c145942c8c1e']
+                </code>
+            </script>
+        </itemSelectionExpression>
+        <includeAssignments>true</includeAssignments>
+        <includeInducements>false</includeInducements>
+        <includeRoles>true</includeRoles>
+        <includeOrgs>false</includeOrgs>
+        <includeServices>false</includeServices>
+        <includeUsers>false</includeUsers>
+        <enabledItemsOnly>false</enabledItemsOnly>
+    </scopeDefinition>
+    <remediationDefinition>
+        <style>automated</style>
+    </remediationDefinition>
+    <stageDefinition>
+        <number>1</number>
+        <name>Reviewer decision</name>
+        <duration>P14D</duration>
+        <reviewerSpecification>
+            <defaultReviewerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+        </reviewerSpecification>
+    </stageDefinition>
+    <reviewStrategy>
+        <outcomeStrategy>oneDenyDenies</outcomeStrategy>
+    </reviewStrategy>
+    <state>created</state>
+    <stageNumber>0</stageNumber>
+    <iteration>1</iteration>
+</accessCertificationCampaign>

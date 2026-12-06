@@ -1,0 +1,48 @@
+<!-- Pattern from midPoint 4.11 doc/samples/powerOfAccessCertification.2024-11-21-webinar CriticalUserAssignments-without-view.xml -->
+<accessCertificationDefinition xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                               xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                               xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                               oid="edf9ead9-c7b7-4494-9577-282a949d136b">
+    <name>Payments roles review</name>
+    <description>IG-04: quarterly review of who holds the payment roles</description>
+    <handlerUri>http://midpoint.evolveum.com/xml/ns/public/certification/handlers-3#direct-assignment</handlerUri>
+    <scopeDefinition xsi:type="c:AccessCertificationAssignmentReviewScopeType">
+        <objectType>UserType</objectType>
+        <!-- Only the two SoD roles; the Person archetype assignment every user has is not access -->
+        <itemSelectionExpression>
+            <script>
+                <!-- MEL: midPoint 4.11 refuses Groovy in certification scope as unsafe -->
+                <language>http://midpoint.evolveum.com/xml/ns/public/expression/language#mel</language>
+                <code>
+                    assignment.targetRef.oid in ['8589166e-d10b-4dce-82e0-ce8454a27673', '1fbfcfaf-1df4-4533-a31d-c145942c8c1e']
+                </code>
+            </script>
+        </itemSelectionExpression>
+        <searchFilter>
+            <q:text>name != "administrator"</q:text>
+        </searchFilter>
+        <includeAssignments>true</includeAssignments>
+        <includeInducements>false</includeInducements>
+        <includeRoles>true</includeRoles>
+        <includeOrgs>false</includeOrgs>
+        <includeServices>false</includeServices>
+        <includeUsers>false</includeUsers>
+        <enabledItemsOnly>false</enabledItemsOnly>
+    </scopeDefinition>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+    <remediationDefinition>
+        <style>automated</style>
+    </remediationDefinition>
+    <stageDefinition>
+        <number>1</number>
+        <name>Reviewer decision</name>
+        <duration>P14D</duration>
+        <reviewerSpecification>
+            <defaultReviewerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+        </reviewerSpecification>
+    </stageDefinition>
+    <reviewStrategy>
+        <outcomeStrategy>oneDenyDenies</outcomeStrategy>
+    </reviewStrategy>
+</accessCertificationDefinition>
