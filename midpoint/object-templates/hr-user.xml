@@ -1,0 +1,32 @@
+<objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                oid="8a1d5e3b-4c2f-4b9a-a7e6-1f0c3d5b7e92">
+    <name>HR user template</name>
+    <!-- Keeps the built-in Person template mappings; the Person archetype points here instead -->
+    <includeRef oid="00000000-0000-0000-0000-000000000380"/>
+    <mapping>
+        <name>birthright-employee</name>
+        <strength>strong</strength>
+        <source>
+            <path>personalNumber</path>
+        </source>
+        <source>
+            <path>activation/administrativeStatus</path>
+        </source>
+        <expression>
+            <value>
+                <targetRef oid="2e8f4c1a-6b3d-4f7e-9c5a-8d1b0e2f4a6c" type="c:RoleType"/>
+            </value>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
+        <!-- False for leavers, so midPoint removes the role again -->
+        <condition>
+            <script>
+                <language>http://midpoint.evolveum.com/xml/ns/public/expression/language#mel</language>
+                <code>personalNumber != null &amp;&amp; string(administrativeStatus) != 'disabled'</code>
+            </script>
+        </condition>
+    </mapping>
+</objectTemplate>

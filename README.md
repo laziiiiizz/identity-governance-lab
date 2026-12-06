@@ -5,8 +5,10 @@ How a regulated company controls access: HR data drives joiner, mover and leaver
 ## Status
 In progress. Working today in midPoint 4.11.1 (Docker):
 - HR file imported as the authoritative source: 50 identities, leavers disabled, re-import creates no duplicates.
+- Birthright role `Employee` for every active HR person (48 of 48); disabling a person removes it at once.
 - Separation-of-duties rule: adding Payments Approver to an Accounts Payable Clerk is refused with HTTP 409.
 - Access certification campaign over the two payment roles, exported into the evidence pack.
+- Revoke decisions removed automatically: 2 revoked, 2 removed, checked by `Complete-Review.ps1`.
 
 Active Directory is added as a target once the homelab domain exists.
 
@@ -14,7 +16,8 @@ Active Directory is added as a target once the homelab domain exists.
 | Folder | Contents |
 |---|---|
 | `hr/` | Fake HR source file and its schema |
-| `midpoint/` | Resources, roles, SoD policies and certification definitions |
+| `midpoint/` | Resources, roles, SoD policies, user template, certification and tasks |
+| `scripts/` | Load, complete the review and export, against a running midPoint |
 | `evidence_pack/` | Python package that assembles audit evidence |
 | `tests/` | pytest suite |
 | `docs/` | [Risk and control matrix](docs/rcm.md), [SoD violation runbook](docs/runbooks/sod-violation.md) |
@@ -37,11 +40,11 @@ Copy `.env.example` to `.env` and set both passwords, then:
 
 ```powershell
 docker compose up -d                                    # midPoint on http://127.0.0.1:8080/midpoint
-.\scripts\Load-Midpoint.ps1                             # HR import, roles, SoD check (fails unless 409)
+.\scripts\Load-Midpoint.ps1                             # HR import, roles, SoD check, starts the review
+# record decisions in the midPoint UI: Certification > My certification items
+.\scripts\Complete-Review.ps1                           # closes the review, removes revoked access
 .\scripts\Export-Midpoint.ps1 -OutDir evidence\live     # campaign + access -> evidence\live\report.md
 ```
-
-The certification campaign is created from `midpoint/certification/` and started by the task in `midpoint/tasks/start-payments-review.xml`. Reviewers record decisions in the midPoint UI under Certification.
 
 ## Run locally
 

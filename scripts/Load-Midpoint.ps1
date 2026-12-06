@@ -30,12 +30,28 @@ $ImportTask = "eb33e552-48dd-4132-ad9c-9dbabec4a109"
 $Clerk = "8589166e-d10b-4dce-82e0-ce8454a27673"
 $Approver = "1fbfcfaf-1df4-4533-a31d-c145942c8c1e"
 $LeaverTask = "6bd6b703-e4fb-4b3d-a07b-51c8706dfdfc"
+$Employee = "2e8f4c1a-6b3d-4f7e-9c5a-8d1b0e2f4a6c"
+$UserTemplate = "8a1d5e3b-4c2f-4b9a-a7e6-1f0c3d5b7e92"
+$PersonArchetype = "00000000-0000-0000-0000-000000000702"
+$ReviewDefinition = "edf9ead9-c7b7-4494-9577-282a949d136b"
+$Campaign = "65bd14f9-04e0-4909-8bfe-a0894f6aacc1"
+$StartReviewTask = "09fb28f6-5a07-4523-9dee-7418f5258787"
 
-function Send-Object([string]$Collection, [string]$Oid, [string]$File) {
+function Send-Object([string]$Collection, [string]$Oid, [string]$File, [string]$Query = "") {
     $body = [IO.File]::ReadAllBytes((Join-Path $root $File))
-    Invoke-RestMethod -Method Put -Uri "$BaseUrl/$Collection/$Oid" -Headers $headers `
+    Invoke-RestMethod -Method Put -Uri "$BaseUrl/$Collection/$Oid$Query" -Headers $headers `
         -ContentType "application/xml" -Body $body | Out-Null
     Write-Host "loaded  $File"
+}
+
+function Wait-Task([string]$Oid) {
+    $deadline = (Get-Date).AddMinutes(3)
+    do {
+        Start-Sleep -Seconds 5
+        $task = (Invoke-RestMethod -Uri "$BaseUrl/tasks/$Oid" -Headers $headers).task
+    } until ($task.executionState -eq "closed" -or (Get-Date) -gt $deadline)
+    if ($task.resultStatus -ne "success") { throw "$($task.name) ended with $($task.resultStatus)" }
+    Write-Host "task    $($task.name): success"
 }
 
 function Get-UserOid([string]$Name) {
@@ -69,16 +85,25 @@ function Add-Role([string]$UserOid, [string]$RoleOid) {
 Send-Object "resources" $Resource "midpoint/resources/hr-csv.xml"
 Send-Object "roles" $Approver "midpoint/roles/payments-approver.xml"
 Send-Object "roles" $Clerk "midpoint/roles/ap-clerk.xml"
+Send-Object "roles" $Employee "midpoint/roles/employee.xml"
+Send-Object "objectTemplates" $UserTemplate "midpoint/object-templates/hr-user.xml"
+# HR users carry the Person archetype, whose template overrides the system default
+$templateRef = @{ objectModification = @{ itemDelta = @{
+    modificationType = "replace"; path = "archetypePolicy/objectTemplateRef"
+    value = @{ oid = $UserTemplate; type = "ObjectTemplateType" } } } } | ConvertTo-Json -Depth 8
+Invoke-RestMethod -Method Patch -Uri "$BaseUrl/archetypes/$PersonArchetype" -Headers $headers `
+    -ContentType "application/json" -Body $templateRef | Out-Null
 Send-Object "tasks" $ImportTask "midpoint/tasks/import-hr.xml"
 Invoke-RestMethod -Method Post -Uri "$BaseUrl/tasks/$ImportTask/run" -Headers $headers | Out-Null
+Wait-Task $ImportTask
 
-$deadline = (Get-Date).AddMinutes(3)
-do {
-    Start-Sleep -Seconds 5
-    $task = (Invoke-RestMethod -Uri "$BaseUrl/tasks/$ImportTask" -Headers $headers).task
-} until ($task.executionState -eq "closed" -or (Get-Date) -gt $deadline)
-if ($task.resultStatus -ne "success") { throw "HR import ended with $($task.resultStatus)" }
-Write-Host "import  $($task.resultStatus)"
+$users = @((Invoke-RestMethod -Method Post -Uri "$BaseUrl/users/search" -Headers $headers `
+    -ContentType "application/json" -Body '{"query":{}}').object.object)
+$withEmployee = @($users | Where-Object { @($_.assignment).targetRef.oid -contains $Employee })
+$activeHr = @($users | Where-Object { $_.personalNumber -and $_.activation.administrativeStatus -ne "disabled" })
+Write-Host "birthright Employee: $($withEmployee.Count) of $($activeHr.Count) active HR users"
+$mismatch = Compare-Object @($withEmployee.name) @($activeHr.name)
+if ($mismatch) { throw "birthright role mismatch: $(($mismatch | ForEach-Object { $_.InputObject }) -join ', ')" }
 
 # Daily from now on: leavers keep their identity but lose every role
 Send-Object "tasks" $LeaverTask "midpoint/tasks/remove-leaver-roles.xml"
@@ -91,3 +116,15 @@ Write-Host "E1012 + Payments Approver      -> HTTP $(Add-Role $approverUser $App
 $toxic = Add-Role $clerkUser $Approver
 Write-Host "E1011 + Payments Approver      -> HTTP $toxic (409 = blocked by SoD)"
 if ($toxic -ne 409) { throw "SoD rule did not block the toxic combination" }
+
+# Only once: reloading the campaign would wipe recorded decisions
+$existing = $client.GetAsync("$BaseUrl/accessCertificationCampaigns/$Campaign").GetAwaiter().GetResult()
+if ($existing.StatusCode -eq [Net.HttpStatusCode]::NotFound) {
+    Send-Object "accessCertificationDefinitions" $ReviewDefinition "midpoint/certification/payments-roles-definition.xml"
+    # Raw: the normal add resets iteration to 0, and remediation then matches no cases
+    Send-Object "accessCertificationCampaigns" $Campaign "midpoint/certification/payments-roles-campaign.xml" "?options=raw"
+    Send-Object "tasks" $StartReviewTask "midpoint/tasks/start-payments-review.xml"
+    Wait-Task $StartReviewTask
+} else {
+    Write-Host "review  campaign exists, left as is"
+}

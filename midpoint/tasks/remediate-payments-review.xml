@@ -1,0 +1,18 @@
+<!-- certificationRemediation activity: removes access the reviewers revoked -->
+<task xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      oid="7c3e9a52-1b6d-4c8f-b2e0-4a9d3f5e8c21">
+    <name>Remediate payments roles review</name>
+    <ownerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
+    <executionState>runnable</executionState>
+    <schedule>
+        <recurrence>single</recurrence>
+    </schedule>
+    <activity>
+        <work>
+            <certificationRemediation>
+                <certificationCampaignRef oid="65bd14f9-04e0-4909-8bfe-a0894f6aacc1" type="c:AccessCertificationCampaignType"/>
+            </certificationRemediation>
+        </work>
+    </activity>
+</task>

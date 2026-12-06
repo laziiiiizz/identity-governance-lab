@@ -1,4 +1,4 @@
-<!-- Fields the GUI copies from the definition when it creates a campaign; midPoint REST has no create-campaign call -->
+<!-- Fields the GUI copies from the definition; load with ?options=raw or iteration is saved as 0 -->
 <accessCertificationCampaign xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
                              xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
