@@ -3,7 +3,7 @@
 Can a former employee still approve payments? This lab uses midPoint to manage payment roles and a Python report to check whether access was removed after a review.
 
 ## Status
-In progress. Working today in midPoint 4.11.1 (Docker):
+Working in midPoint 4.11.1 (Docker), with a live Active Directory run on Azure:
 - HR file imported as the authoritative source: 50 identities, leavers disabled, re-import creates no duplicates.
 - Birthright role `Employee` for every active HR person (48 of 48); disabling a person removes it at once.
 - Separation-of-duties rule: adding Payments Approver to an Accounts Payable Clerk is refused with HTTP 409.
@@ -39,8 +39,9 @@ The report compares decisions to the HR file supplied at report time. A recorded
 | `scripts/` | Load, complete the review and export, against a running midPoint |
 | `evidence_pack/` | Python package that assembles audit evidence |
 | `tests/` | pytest suite |
-| `docs/` | [Risk and control matrix](docs/rcm.md), [SoD violation runbook](docs/runbooks/sod-violation.md), [Urgent termination](docs/runbooks/urgent-termination.md) |
+| `docs/` | [Risk and control matrix](docs/rcm.md), [SoD violation runbook](docs/runbooks/sod-violation.md), [Urgent termination](docs/runbooks/urgent-termination.md), [Payment group handoff](docs/runbooks/payment-groups.md) |
 | `evidence/sample/` | Sample review inputs and the [report](evidence/sample/report.md) they produce |
+| `evidence/ad-proof/` | The live AD run: inputs, four timed membership checks, report and `SHA256SUMS` |
 
 ## Sample evidence pack
 

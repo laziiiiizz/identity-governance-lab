@@ -1,0 +1,2 @@
+# Evidence is hashed byte for byte, so checkout must not convert line endings
+evidence/** -text
