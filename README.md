@@ -19,11 +19,29 @@ The Hybrid Homelab reads the same HR file through a separate PowerShell sync. Th
 
 The [AD proof bundle](evidence/ad-proof/) holds the inputs, four timed AD membership checks and `SHA256SUMS`. Its revocation list marks E1012 `removed`, and its report shows one exception: E1005's administrator item, left undecided on purpose. The lab was torn down after the run.
 
-```text
-hr/employees.csv
-  +-- midPoint import -> role assignments -> review -> evidence report
-  +-- Sync-LabDirectory.ps1 -> Active Directory accounts and groups
+```mermaid
+flowchart LR
+    hr[HR file] --> imp[midPoint import] --> roles[Payment roles]
+    roles --> review[Manager review] --> rem[Remediation]
+    rem -->|LDAPS| ad[(Active Directory)]
+    hr --> sync[Directory sync] -->|accounts, departments<br/>payment groups left alone| ad
+    roles --> pack[Evidence bundle]
+    ad -->|membership checks<br/>before, after, 2 repeats| pack
 ```
+
+## How I know it works
+
+- **53 tests**, including a check that every committed evidence bundle still matches its `SHA256SUMS`.
+- **Separation of duties.** The loader tries to give an Accounts Payable Clerk the approver role and fails unless midPoint refuses it with HTTP 409.
+- **Review routing.** Config tests require that reviews go to the team manager, never to the holder, and to the administrator only when no manager is found.
+- **The revoke reaches AD and stays gone.** The live run above, with the timed membership checks in the [AD proof bundle](evidence/ad-proof/).
+- **No false "removed".** The bundle marks a revoke removed only when four AD checks in time order show it held, gone, and still gone twice. Tests cover out-of-order, missing and never-held cases.
+
+## Bugs found along the way
+
+- **Linking AD would have stripped access.** The AD connector removes any payment-group member midPoint has not assigned, and most of the 10 title-based members had no midPoint assignment yet. The runbook now loads the existing access first and lets the review decide.
+- **The proof bundle could not be verified.** The CSV files are written with CRLF line endings and hashed that way, but git stored them with LF, so `sha256sum -c` failed on every machine. Evidence is now stored byte for byte, and a test checks it.
+- **Windows PowerShell hid the refusal.** Its web cmdlets drop the body of midPoint's 409 response, so the loader uses `HttpClient` to read the status.
 
 ## How the review works
 
