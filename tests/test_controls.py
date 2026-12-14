@@ -58,6 +58,28 @@ def test_review_flags_missing_decision_and_self_review_and_wrong_reviewer():
     assert result["not_manager"] == [("E3", "Finance")]
 
 
+def test_admin_decision_is_fallback_even_when_manager_exists():
+    hr = [emp("E1", manager="E3"), emp("E3")]
+    access = [Access("E1", AP_CLERK), Access("E3", APPROVER)]
+    decisions = [Decision("E1", AP_CLERK, "administrator", "keep")]
+    result = review_exceptions(hr, access, decisions)
+    assert result["not_manager"] == []
+    assert result["fallback_reviewer"] == [("E1", AP_CLERK)]
+    assert result["missing_decision"] == [("E3", APPROVER)]
+
+
+def test_inactive_reviewer_checks_reviewer_status_even_for_the_named_manager():
+    hr = [emp("E1", manager="E2"), emp("E2", status="Terminated", manager="E3"), emp("E3")]
+    access = [Access("E1", AP_CLERK), Access("E2", APPROVER)]
+    decisions = [
+        Decision("E1", AP_CLERK, "E2", "revoke"),
+        Decision("E2", APPROVER, "E3", "keep"),
+    ]
+    result = review_exceptions(hr, access, decisions)
+    assert result["inactive_reviewer"] == [("E1", AP_CLERK, "E2")]
+    assert result["not_manager"] == []
+
+
 def test_review_without_exceptions_is_clean():
     hr = [emp("E1", manager="E3"), emp("E3")]
     access = [Access("E1", "Finance")]
@@ -66,6 +88,8 @@ def test_review_without_exceptions_is_clean():
         "missing_decision": [],
         "self_review": [],
         "not_manager": [],
+        "fallback_reviewer": [],
+        "inactive_reviewer": [],
     }
 
 

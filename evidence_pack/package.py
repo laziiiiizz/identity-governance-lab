@@ -53,6 +53,12 @@ def build_report(
         "Items with no review decision": [f"{u}: {r}" for u, r in review["missing_decision"]],
         "Self-reviewed items": [f"{u}: {r}" for u, r in review["self_review"]],
         "Items not reviewed by the manager": [f"{u}: {r}" for u, r in review["not_manager"]],
+        "Items reviewed by the fallback reviewer": [
+            f"{u}: {r}" for u, r in review["fallback_reviewer"]
+        ],
+        "Items decided by an inactive reviewer": [
+            f"{u}: {r} (reviewer {reviewer})" for u, r, reviewer in review["inactive_reviewer"]
+        ],
         "Revoked but still present": [f"{u}: {r}" for u, r in still_there],
     }
     total = sum(len(items) for items in sections.values())
@@ -60,13 +66,18 @@ def build_report(
     lines = [
         "# Access review evidence",
         "",
+        (
+            "The HR file is a snapshot at report time. It cannot establish whether a reviewer "
+            "was active when the decision was made."
+        ),
+        "",
         "| Measure | Count |",
         "|---|---|",
         f"| HR identities | {len(hr)} |",
         f"| Access items reviewed | {len(access)} |",
         f"| Decisions recorded | {len(decisions)} |",
         "",
-        f"Result: **{total} exceptions**",
+        f"Result: **{total} exception{'s' if total != 1 else ''}**",
         "",
     ]
     for title, items in sections.items():

@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+from typing import TypedDict
 
 
 @dataclass(frozen=True)
@@ -48,17 +49,34 @@ def sod_conflicts(access: list[Access], rules: list[tuple[str, str]]) -> list[tu
     ]
 
 
+class ReviewExceptions(TypedDict):
+    missing_decision: list[tuple[str, str]]
+    self_review: list[tuple[str, str]]
+    fallback_reviewer: list[tuple[str, str]]
+    inactive_reviewer: list[tuple[str, str, str]]
+    not_manager: list[tuple[str, str]]
+
+
 def review_exceptions(
     hr: list[Employee], access: list[Access], decisions: list[Decision]
-) -> dict[str, list[tuple[str, str]]]:
-    """Review items with no decision, decided by the holder, or not decided by their manager."""
+) -> ReviewExceptions:
+    """Classify missing decisions and reviewer exceptions against the supplied HR snapshot."""
     manager = {e.emp_no: e.manager_emp_no for e in hr}
+    inactive = {e.emp_no for e in hr if e.status == "Terminated"}
     decided = {(d.emp_no, d.role) for d in decisions}
     return {
         "missing_decision": sorted({(a.emp_no, a.role) for a in access} - decided),
         "self_review": sorted((d.emp_no, d.role) for d in decisions if d.reviewer == d.emp_no),
+        "fallback_reviewer": sorted(
+            (d.emp_no, d.role) for d in decisions if d.reviewer == "administrator"
+        ),
+        "inactive_reviewer": sorted(
+            (d.emp_no, d.role, d.reviewer) for d in decisions if d.reviewer in inactive
+        ),
         "not_manager": sorted(
-            (d.emp_no, d.role) for d in decisions if d.reviewer != manager.get(d.emp_no)
+            (d.emp_no, d.role)
+            for d in decisions
+            if d.reviewer != "administrator" and d.reviewer != manager.get(d.emp_no)
         ),
     }
 
