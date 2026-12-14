@@ -1,0 +1,11 @@
+empNo,role,reviewer,outcome,decisionUtc,confirmedBy
+E1032,Payments Approver,E1003,keep,,
+E1012,Payments Approver,E1003,revoke,,
+E1021,Accounts Payable Clerk,E1003,keep,,
+E1001,Accounts Payable Clerk,E1003,keep,,
+E1022,Payments Approver,E1003,keep,,
+E1011,Accounts Payable Clerk,E1003,keep,,
+E1002,Payments Approver,E1003,keep,,
+E1031,Accounts Payable Clerk,E1003,keep,,
+E1041,Accounts Payable Clerk,E1003,keep,,
+E1042,Payments Approver,E1003,keep,,
