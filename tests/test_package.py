@@ -10,7 +10,7 @@ def test_load_hr_reads_real_feed():
     hr = load_hr(HR_FILE)
     assert len(hr) == 50
     assert sum(e.status == "Terminated" for e in hr) == 2
-    assert hr[0] == Employee(emp_no="E1001", status="Active", manager_emp_no="")
+    assert hr[0] == Employee(emp_no="E1001", status="Active", manager_emp_no="E1003")
 
 
 def test_load_access_and_decisions(tmp_path):
@@ -41,10 +41,31 @@ def test_report_states_population_and_every_exception():
     assert "Result: **5 exceptions**" in report
 
 
+def test_report_counts_decided_head_once_under_fallback():
+    hr = [Employee("E1005", "Active", "")]
+    access = [Access("E1005", "Payments Approver")]
+    decisions = [Decision("E1005", "Payments Approver", "administrator", "keep")]
+    report = build_report(hr, access, decisions, after=access)
+    assert "## Items reviewed by the fallback reviewer\n- E1005: Payments Approver\n" in report
+    assert "## Items not reviewed by the manager\nNone." in report
+    assert "Result: **1 exception**" in report
+
+
+def test_report_identifies_inactive_reviewer_and_snapshot_limit():
+    hr = [Employee("E1", "Active", "E2"), Employee("E2", "Terminated", "")]
+    access = [Access("E1", "Payments Approver")]
+    decisions = [Decision("E1", "Payments Approver", "E2", "keep")]
+    report = build_report(hr, access, decisions, after=access)
+    assert "## Items decided by an inactive reviewer\n- E1: Payments Approver" in report
+    assert "reviewer E2" in report
+    assert "HR file is a snapshot at report time" in report
+    assert "Result: **1 exception**" in report
+
+
 def test_report_with_no_exceptions_says_so():
     hr = [Employee("E1", "Active", "E3"), Employee("E3", "Active", "")]
     access = [Access("E1", "Finance")]
     decisions = [Decision("E1", "Finance", "E3", "keep")]
     report = build_report(hr, access, decisions, after=access)
     assert "Result: **0 exceptions**" in report
-    assert report.count("None.") == 7
+    assert report.count("None.") == 9

@@ -1,5 +1,7 @@
 # Access review evidence
 
+The HR file is a snapshot at report time. It cannot establish whether a reviewer was active when the decision was made.
+
 | Measure | Count |
 |---|---|
 | HR identities | 50 |
@@ -25,6 +27,12 @@ None.
 None.
 
 ## Items not reviewed by the manager
+None.
+
+## Items reviewed by the fallback reviewer
+None.
+
+## Items decided by an inactive reviewer
 None.
 
 ## Revoked but still present

@@ -1,16 +1,35 @@
 # Identity Governance Lab
 
-How a regulated company controls access: HR data drives joiner, mover and leaver changes in Active Directory through the open-source IGA tool midPoint; separation-of-duties rules block toxic combinations; managers certify access every quarter; and a Python tool builds the evidence pack an auditor asks for.
+Can a former employee still approve payments? This lab uses midPoint to manage payment roles and a Python report to check whether access was removed after a review.
 
 ## Status
 In progress. Working today in midPoint 4.11.1 (Docker):
 - HR file imported as the authoritative source: 50 identities, leavers disabled, re-import creates no duplicates.
 - Birthright role `Employee` for every active HR person (48 of 48); disabling a person removes it at once.
 - Separation-of-duties rule: adding Payments Approver to an Accounts Payable Clerk is refused with HTTP 409.
-- Access certification campaign over the two payment roles, exported into the evidence pack.
-- Revoke decisions removed automatically: 2 revoked, 2 removed, checked by `Complete-Review.ps1`.
+- Team managers review the two payment roles. Self-review is disabled. If no eligible team manager is found, the item goes to `administrator`.
+- In the isolated manager test, E1003 kept E1011's clerk role and revoked E1012's approver role. Remediation removed the latter in midPoint. E1005 had no manager, so the administrator received that item and left it undecided.
 
-Active Directory is added as a target once the homelab domain exists.
+The Hybrid Homelab reads the same HR file through a separate PowerShell sync. The default setup does not send review decisions to Active Directory. The [payment group handoff](docs/runbooks/payment-groups.md) covers the optional AD connector and directory sync setting. Check both systems during an [urgent termination](docs/runbooks/urgent-termination.md).
+
+**Proven live on Azure (2026-12-14).** By default the directory sync gives payment groups by HR title, so a revoked approver who keeps the title gets the group back on the next run. With midPoint owning the two payment groups over LDAPS:
+- The 10 title-based memberships were loaded into midPoint first, so linking AD changed nothing except one midPoint-only grant (E1005).
+- E1003 reviewed 10 items in the UI: 9 kept, E1012's approver role revoked. Remediation removed E1012 from `Payments-Approve` in AD.
+- Two full cycles of HR sync, HR import, recompute and AD reconcile left E1012 out and E1011 in, although HR still lists E1012 as Payments Approver. Department and Linux admin groups did not change.
+
+The [AD proof bundle](evidence/ad-proof/) holds the inputs, four timed AD membership checks and `SHA256SUMS`. Its revocation list marks E1012 `removed`, and its report shows one exception: E1005's administrator item, left undecided on purpose. The lab was torn down after the run.
+
+```text
+hr/employees.csv
+  +-- midPoint import -> role assignments -> review -> evidence report
+  +-- Sync-LabDirectory.ps1 -> Active Directory accounts and groups
+```
+
+## How the review works
+
+The HR import creates a team for each manager number. Recomputing users after import lets a manager imported before their reports pick up the manager relation. The team archetype grants Reviewer and End user to managers. In a separate test, changing E1011's manager from E1003 to E1005 moved the next campaign's review to E1005 without changing the employee's payment role.
+
+The report compares decisions to the HR file supplied at report time. A recorded administrator decision counts once as a fallback exception for follow-up. An undecided fallback is a missing decision. A reviewer marked Terminated is flagged separately, even if they are the listed manager. The snapshot cannot establish status at decision time. A decision can trigger several distinct controls.
 
 ## Layout
 | Folder | Contents |
@@ -20,7 +39,7 @@ Active Directory is added as a target once the homelab domain exists.
 | `scripts/` | Load, complete the review and export, against a running midPoint |
 | `evidence_pack/` | Python package that assembles audit evidence |
 | `tests/` | pytest suite |
-| `docs/` | [Risk and control matrix](docs/rcm.md), [SoD violation runbook](docs/runbooks/sod-violation.md) |
+| `docs/` | [Risk and control matrix](docs/rcm.md), [SoD violation runbook](docs/runbooks/sod-violation.md), [Urgent termination](docs/runbooks/urgent-termination.md) |
 | `evidence/sample/` | Sample review inputs and the [report](evidence/sample/report.md) they produce |
 
 ## Sample evidence pack
@@ -34,17 +53,32 @@ uv run python -m evidence_pack.package --hr hr/employees.csv --access evidence/s
 
 Result: **5 exceptions** across leavers, separation of duties, missing decisions and unrevoked access.
 
+To freeze a review for an auditor, build a bundle into a new folder. It copies the inputs, writes the report, revocation and conflict lists, a sign-off page and `SHA256SUMS`:
+
+```powershell
+uv run python -m evidence_pack.bundle --hr hr/employees.csv --source evidence/sample --out "evidence/bundles/$(New-Guid)"
+```
+
+A revoke counts as removed in AD only when optional `ad-before.csv`, `ad-after.csv`, `ad-repeat1.csv` and `ad-repeat2.csv` checks in the source folder show it held before, gone after, and still gone after two more syncs, in time order. Anything less stays `unverified`.
+
 ## midPoint lab
 
-Copy `.env.example` to `.env` and set both passwords, then:
+On first setup, copy `.env.example` to `.env` and set both passwords. Run from the project root in a fresh lab. The loader leaves existing campaigns in place, so an old campaign can retain its previous reviewer settings. Use a new output folder for each run.
 
 ```powershell
 docker compose up -d                                    # midPoint on http://127.0.0.1:8080/midpoint
 .\scripts\Load-Midpoint.ps1                             # HR import, roles, SoD check, starts the review
-# record decisions in the midPoint UI: Certification > My certification items
-.\scripts\Complete-Review.ps1                           # closes the review, removes revoked access
-.\scripts\Export-Midpoint.ps1 -OutDir evidence\live     # campaign + access -> evidence\live\report.md
+$run = "evidence/live/$(New-Guid)"
+.\scripts\Export-Midpoint.ps1 -OutDir "$run/before"
+# Record decisions as the assigned reviewers in Certification > My certification items.
+.\scripts\Complete-Review.ps1
+.\scripts\Export-Midpoint.ps1 -OutDir "$run/after"
+uv run python -m evidence_pack.package --hr hr/employees.csv `
+  --access "$run/before/access.csv" --decisions "$run/after/decisions.csv" `
+  --after "$run/after/access.csv"
 ```
+
+Each export's own report uses the same access snapshot twice. Use the final command above to compare the original population with the post-remediation assignments. The export reads current direct assignments to the two payment roles. Check the population against the campaign scope, which excludes the administrator as a holder. The sample report uses separate synthetic inputs.
 
 ## Run locally
 

@@ -1,0 +1,14 @@
+{
+  "createdUtc": "2026-12-14T18:00:19.110805+00:00",
+  "hr": 50,
+  "population": 11,
+  "decisions": 10,
+  "after": 10,
+  "directoryChecks": {
+    "before": 100,
+    "after": 100,
+    "repeat1": 100,
+    "repeat2": 100
+  },
+  "query": "not supplied"
+}

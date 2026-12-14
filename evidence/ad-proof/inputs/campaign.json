@@ -1,0 +1,1171 @@
+{
+  "accessCertificationCampaign" : {
+    "oid" : "65bd14f9-04e0-4909-8bfe-a0894f6aacc1",
+    "version" : "36",
+    "name" : "Payments roles review 1",
+    "iteration" : 1,
+    "definitionRef" : {
+      "oid" : "edf9ead9-c7b7-4494-9577-282a949d136b",
+      "relation" : "org:default",
+      "type" : "c:AccessCertificationDefinitionType"
+    },
+    "ownerRef" : {
+      "oid" : "00000000-0000-0000-0000-000000000002",
+      "relation" : "org:default",
+      "type" : "c:UserType"
+    },
+    "handlerUri" : "http://midpoint.evolveum.com/xml/ns/public/certification/handlers-3#direct-assignment",
+    "scopeDefinition" : {
+      "@type" : "c:AccessCertificationAssignmentReviewScopeType",
+      "objectType" : "#UserType",
+      "itemSelectionExpression" : {
+        "script" : [ {
+          "language" : "http://midpoint.evolveum.com/xml/ns/public/expression/language#mel",
+          "code" : "\n                    assignment.targetRef.oid in ['8589166e-d10b-4dce-82e0-ce8454a27673', '1fbfcfaf-1df4-4533-a31d-c145942c8c1e']\n                "
+        } ]
+      },
+      "searchFilter" : {
+        "text" : "name != \"administrator\""
+      },
+      "includeAssignments" : true,
+      "includeInducements" : false,
+      "includeRoles" : true,
+      "includeOrgs" : false,
+      "includeServices" : false,
+      "includeUsers" : false,
+      "enabledItemsOnly" : false
+    },
+    "remediationDefinition" : {
+      "style" : "automated"
+    },
+    "stageDefinition" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "number" : 1,
+      "name" : "Reviewer decision",
+      "duration" : "P14D",
+      "reviewerSpecification" : {
+        "useObjectManager" : {
+          "orgType" : "team",
+          "allowSelf" : false
+        },
+        "defaultReviewerRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        }
+      }
+    },
+    "reviewStrategy" : {
+      "outcomeStrategy" : "oneDenyDenies"
+    },
+    "startTimestamp" : "2026-12-14T17:15:24.997Z",
+    "endTimestamp" : "2026-12-14T17:50:23.085Z",
+    "state" : "closed",
+    "stageNumber" : 2,
+    "stage" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 59,
+      "iteration" : 1,
+      "number" : 1,
+      "name" : "Reviewer decision",
+      "startTimestamp" : "2026-12-14T17:15:24.126Z",
+      "deadline" : "2026-12-28T23:59:59.999Z",
+      "endTimestamp" : "2026-12-14T17:50:16.106Z"
+    },
+    "case" : [ {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 25,
+      "objectRef" : {
+        "oid" : "0c9a7f28-f40a-4642-9b84-b8924ab4eed5",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 26,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:22.567Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178484,
+        "timestamp" : "2026-12-14T17:50:16.148Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:11.131Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:11.067Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:11.067Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 27,
+      "objectRef" : {
+        "oid" : "328234c3-5d75-452d-8dac-31a993fa2e17",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 28,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#revoke"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:24.084Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#revoke",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#revoke",
+      "reviewFinishedTimestamp" : "2026-12-14T17:50:16.106Z",
+      "remediedTimestamp" : "2026-12-14T17:50:22.984Z",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178485,
+        "timestamp" : "2026-12-14T17:50:16.179Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#revoke"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:14:17.769Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:14:17.708Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:14:17.708Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 41,
+      "objectRef" : {
+        "oid" : "3d28b0c3-8f9c-4fd2-87dd-6c1c5dca1463",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 42,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#noResponse",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#noResponse",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178486,
+        "timestamp" : "2026-12-14T17:50:16.199Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#noResponse"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 39,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:14:18.051Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:14:18.008Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 40,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:14:18.008Z"
+            }
+          }
+        },
+        "@id" : 38,
+        "targetRef" : {
+          "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 43,
+      "objectRef" : {
+        "oid" : "663cf13d-bbdc-4cf7-a65a-dc4aa50c3635",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 44,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:25.707Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178487,
+        "timestamp" : "2026-12-14T17:50:16.218Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:10.637Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:10.576Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:10.576Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 45,
+      "objectRef" : {
+        "oid" : "6c73b579-c74e-4a0e-933b-5c80a69a77a2",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 46,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:27.299Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178488,
+        "timestamp" : "2026-12-14T17:50:16.236Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:10.317Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:10.227Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:10.227Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 47,
+      "objectRef" : {
+        "oid" : "782b0b04-d914-4458-a450-45a197768d9d",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 48,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:28.893Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178489,
+        "timestamp" : "2026-12-14T17:50:16.253Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:10.818Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:10.754Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:10.754Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 49,
+      "objectRef" : {
+        "oid" : "7b53e27c-d970-4a96-87d2-f4445948d9ea",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 50,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:30.500Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178490,
+        "timestamp" : "2026-12-14T17:50:16.269Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:14:17.547Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:14:17.477Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:14:17.477Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 51,
+      "objectRef" : {
+        "oid" : "b3c7edd2-c69c-4e23-b957-c44f9cb49000",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 52,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:32.129Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178491,
+        "timestamp" : "2026-12-14T17:50:16.285Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:10.457Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:10.410Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:10.410Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 53,
+      "objectRef" : {
+        "oid" : "cd59add7-01f5-4ff7-bc50-bc76c4af560e",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 54,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:33.735Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178492,
+        "timestamp" : "2026-12-14T17:50:16.300Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:10.978Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:10.928Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:10.928Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 55,
+      "objectRef" : {
+        "oid" : "d6352b5e-37bc-4a9c-91e9-5c202607c308",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 56,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:35.338Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178493,
+        "timestamp" : "2026-12-14T17:50:16.316Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:11.300Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:11.234Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:11.234Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "8589166e-d10b-4dce-82e0-ce8454a27673",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@type" : "c:AccessCertificationAssignmentCaseType",
+      "@id" : 57,
+      "objectRef" : {
+        "oid" : "e5c285f8-274d-4cf7-9aa8-1729623c95d3",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "targetRef" : {
+        "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      },
+      "stageNumber" : 1,
+      "iteration" : 1,
+      "workItem" : {
+        "@id" : 58,
+        "stageNumber" : 1,
+        "originalAssigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "assigneeRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "performerRef" : {
+          "oid" : "75575e5e-614d-4b79-b771-4d574372c0b4",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "output" : {
+          "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+        },
+        "closeTimestamp" : "2026-12-14T17:50:16.106Z",
+        "outputChangeTimestamp" : "2026-12-14T17:49:36.951Z",
+        "iteration" : 1
+      },
+      "currentStageCreateTimestamp" : "2026-12-14T17:15:24.126Z",
+      "currentStageDeadline" : "2026-12-28T23:59:59.999Z",
+      "currentStageOutcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept",
+      "event" : {
+        "@type" : "c:StageCompletionEventType",
+        "@id" : 17178494,
+        "timestamp" : "2026-12-14T17:50:16.331Z",
+        "stageNumber" : 1,
+        "iteration" : 1,
+        "outcome" : "http://midpoint.evolveum.com/xml/ns/public/model/certification/outcome#accept"
+      },
+      "assignment" : {
+        "@metadata" : {
+          "@id" : 23,
+          "storage" : {
+            "createTimestamp" : "2026-12-14T17:15:11.461Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "process" : {
+            "requestTimestamp" : "2026-12-14T17:15:11.414Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            }
+          },
+          "provenance" : {
+            "acquisition" : {
+              "@id" : 24,
+              "actorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "relation" : "org:default",
+                "type" : "c:UserType"
+              },
+              "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+              "timestamp" : "2026-12-14T17:15:11.414Z"
+            }
+          }
+        },
+        "@id" : 22,
+        "targetRef" : {
+          "oid" : "1fbfcfaf-1df4-4533-a31d-c145942c8c1e",
+          "relation" : "org:default",
+          "type" : "c:RoleType"
+        },
+        "activation" : {
+          "effectiveStatus" : "enabled"
+        }
+      },
+      "isInducement" : false
+    } ]
+  }
+}

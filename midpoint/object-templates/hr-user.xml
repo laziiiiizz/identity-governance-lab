@@ -1,5 +1,7 @@
 <objectTemplate xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
                 xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+                xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
                 oid="8a1d5e3b-4c2f-4b9a-a7e6-1f0c3d5b7e92">
     <name>HR user template</name>
     <!-- Keeps the built-in Person template mappings; the Person archetype points here instead -->
@@ -28,5 +30,32 @@
                 <code>personalNumber != null &amp;&amp; string(administrativeStatus) != 'disabled'</code>
             </script>
         </condition>
+    </mapping>
+    <!-- The HR import creates a team org per referenced manager; its identifier is the manager's empNo -->
+    <mapping>
+        <name>manager-of-own-team</name>
+        <strength>strong</strength>
+        <source>
+            <path>name</path>
+        </source>
+        <expression>
+            <assignmentTargetSearch>
+                <targetType>c:OrgType</targetType>
+                <filter>
+                    <q:equal>
+                        <q:path>identifier</q:path>
+                        <expression>
+                            <script><code>string(name)</code></script>
+                        </expression>
+                    </q:equal>
+                </filter>
+                <assignmentProperties>
+                    <relation>org:manager</relation>
+                </assignmentProperties>
+            </assignmentTargetSearch>
+        </expression>
+        <target>
+            <path>assignment</path>
+        </target>
     </mapping>
 </objectTemplate>

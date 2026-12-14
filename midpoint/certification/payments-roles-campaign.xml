@@ -1,6 +1,7 @@
 <!-- Fields the GUI copies from the definition; load with ?options=raw or iteration is saved as 0 -->
 <accessCertificationCampaign xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
                              xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                             xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                              oid="65bd14f9-04e0-4909-8bfe-a0894f6aacc1">
     <name>Payments roles review 1</name>
@@ -17,6 +18,9 @@
                 </code>
             </script>
         </itemSelectionExpression>
+        <searchFilter>
+            <q:text>name != "administrator"</q:text>
+        </searchFilter>
         <includeAssignments>true</includeAssignments>
         <includeInducements>false</includeInducements>
         <includeRoles>true</includeRoles>
@@ -33,6 +37,11 @@
         <name>Reviewer decision</name>
         <duration>P14D</duration>
         <reviewerSpecification>
+            <!-- Manager of the holder's team org; a head or anyone without a team falls back to administrator -->
+            <useObjectManager>
+                <orgType>team</orgType>
+                <allowSelf>false</allowSelf>
+            </useObjectManager>
             <defaultReviewerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
         </reviewerSpecification>
     </stageDefinition>
