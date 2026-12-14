@@ -1,6 +1,8 @@
 <!-- Adapted from midPoint 4.11 doc/samples/resources/csv/resource-csv-hr.xml for hr/employees.csv -->
 <resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
           xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
           xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
           oid="434860a4-8dc5-4928-895d-47b8ca254984">
     <name>HR feed</name>
@@ -72,6 +74,57 @@
                 <ref>ri:title</ref>
                 <inbound>
                     <target><path>$focus/title</path></target>
+                </inbound>
+            </attribute>
+            <!-- Membership of the manager's team org; reviews route to that org's manager -->
+            <attribute>
+                <ref>ri:managerEmpNo</ref>
+                <inbound>
+                    <name>managerEmpNo to team membership</name>
+                    <expression>
+                        <assignmentTargetSearch>
+                            <targetType>c:OrgType</targetType>
+                            <filter>
+                                <q:equal>
+                                    <q:path>identifier</q:path>
+                                    <expression><path>$input</path></expression>
+                                </q:equal>
+                            </filter>
+                            <createOnDemand>true</createOnDemand>
+                            <populateObject>
+                                <populateItem>
+                                    <expression>
+                                        <script><code>'Team ' + input</code></script>
+                                    </expression>
+                                    <target><path>name</path></target>
+                                </populateItem>
+                                <populateItem>
+                                    <expression><path>$input</path></expression>
+                                    <target><path>identifier</path></target>
+                                </populateItem>
+                                <populateItem>
+                                    <expression><value>team</value></expression>
+                                    <target><path>subtype</path></target>
+                                </populateItem>
+                                <!-- Reviewer and End user for the manager come from the Team archetype -->
+                                <populateItem>
+                                    <expression>
+                                        <value>
+                                            <targetRef oid="5c9e2a71-4d83-4f06-b1e8-6a2d7f3c9b15" type="c:ArchetypeType"/>
+                                        </value>
+                                    </expression>
+                                    <target><path>assignment</path></target>
+                                </populateItem>
+                            </populateObject>
+                        </assignmentTargetSearch>
+                    </expression>
+                    <target>
+                        <path>$focus/assignment</path>
+                        <!-- Removes only the memberships this mapping added; roles and archetypes stay -->
+                        <set>
+                            <predefined>matchingProvenance</predefined>
+                        </set>
+                    </target>
                 </inbound>
             </attribute>
             <correlation>

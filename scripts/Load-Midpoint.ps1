@@ -27,6 +27,7 @@ $client.DefaultRequestHeaders.Authorization = New-Object System.Net.Http.Headers
 
 $Resource = "434860a4-8dc5-4928-895d-47b8ca254984"
 $ImportTask = "eb33e552-48dd-4132-ad9c-9dbabec4a109"
+$RecomputeTask = "3f6a2d8e-9b41-4c7e-a5d0-7e2b1c9f4a38"
 $Clerk = "8589166e-d10b-4dce-82e0-ce8454a27673"
 $Approver = "1fbfcfaf-1df4-4533-a31d-c145942c8c1e"
 $LeaverTask = "6bd6b703-e4fb-4b3d-a07b-51c8706dfdfc"
@@ -81,6 +82,8 @@ function Add-Role([string]$UserOid, [string]$RoleOid) {
     [int]$response.StatusCode
 }
 
+# Before the resource: the HR import assigns this archetype to every team org it creates
+Send-Object "archetypes" "5c9e2a71-4d83-4f06-b1e8-6a2d7f3c9b15" "midpoint/archetypes/team.xml"
 # Roles first: the clerk role's SoD rule points at the approver role
 Send-Object "resources" $Resource "midpoint/resources/hr-csv.xml"
 Send-Object "roles" $Approver "midpoint/roles/payments-approver.xml"
@@ -96,6 +99,10 @@ Invoke-RestMethod -Method Patch -Uri "$BaseUrl/archetypes/$PersonArchetype" -Hea
 Send-Object "tasks" $ImportTask "midpoint/tasks/import-hr.xml"
 Invoke-RestMethod -Method Post -Uri "$BaseUrl/tasks/$ImportTask/run" -Headers $headers | Out-Null
 Wait-Task $ImportTask
+# Managers imported before their reports get the team manager relation only on this pass
+Send-Object "tasks" $RecomputeTask "midpoint/tasks/recompute-users.xml"
+Invoke-RestMethod -Method Post -Uri "$BaseUrl/tasks/$RecomputeTask/run" -Headers $headers | Out-Null
+Wait-Task $RecomputeTask
 
 $users = @((Invoke-RestMethod -Method Post -Uri "$BaseUrl/users/search" -Headers $headers `
     -ContentType "application/json" -Body '{"query":{}}').object.object)
@@ -112,6 +119,8 @@ $clerkUser = Get-UserOid "E1011"
 $approverUser = Get-UserOid "E1012"
 Write-Host "E1011 + Accounts Payable Clerk -> HTTP $(Add-Role $clerkUser $Clerk)"
 Write-Host "E1012 + Payments Approver      -> HTTP $(Add-Role $approverUser $Approver)"
+# A department head has no team above them, so this item shows the administrator fallback
+Write-Host "E1005 + Payments Approver      -> HTTP $(Add-Role (Get-UserOid "E1005") $Approver)"
 
 $toxic = Add-Role $clerkUser $Approver
 Write-Host "E1011 + Payments Approver      -> HTTP $toxic (409 = blocked by SoD)"

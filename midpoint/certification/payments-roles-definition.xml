@@ -39,6 +39,11 @@
         <name>Reviewer decision</name>
         <duration>P14D</duration>
         <reviewerSpecification>
+            <!-- Manager of the holder's team org; a head or anyone without a team falls back to administrator -->
+            <useObjectManager>
+                <orgType>team</orgType>
+                <allowSelf>false</allowSelf>
+            </useObjectManager>
             <defaultReviewerRef oid="00000000-0000-0000-0000-000000000002" type="c:UserType"/>
         </reviewerSpecification>
     </stageDefinition>

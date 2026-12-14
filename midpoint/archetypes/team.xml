@@ -1,0 +1,34 @@
+<!-- Every team org created by the HR import carries this archetype, so its grants change in one place -->
+<archetype xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+           xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+           xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+           oid="5c9e2a71-4d83-4f06-b1e8-6a2d7f3c9b15">
+    <!-- midPoint ships its own "Team" archetype; names must be unique -->
+    <name>HR reporting team</name>
+    <description>A manager and the people who report to them, built from managerEmpNo in the HR feed</description>
+    <archetypeType>structural</archetypeType>
+    <!-- user -manager-> team org -default-> archetype: only the manager receives these, never the members -->
+    <inducement>
+        <targetRef oid="00000000-0000-0000-0000-00000000000b" type="c:RoleType"/>
+        <orderConstraint>
+            <order>1</order>
+            <relation>org:manager</relation>
+        </orderConstraint>
+        <orderConstraint>
+            <order>1</order>
+            <relation>org:default</relation>
+        </orderConstraint>
+    </inducement>
+    <!-- Home page and self-service; Reviewer alone gives a 403 right after login -->
+    <inducement>
+        <targetRef oid="00000000-0000-0000-0000-000000000008" type="c:RoleType"/>
+        <orderConstraint>
+            <order>1</order>
+            <relation>org:manager</relation>
+        </orderConstraint>
+        <orderConstraint>
+            <order>1</order>
+            <relation>org:default</relation>
+        </orderConstraint>
+    </inducement>
+</archetype>
