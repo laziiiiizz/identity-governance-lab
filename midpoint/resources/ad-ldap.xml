@@ -1,0 +1,115 @@
+<!-- Optional lab resource. Set the bind account in midPoint before testing. -->
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3"
+          oid="4eba7a8a-ba2d-45db-962e-7249c3bf57b6">
+    <name>AD payment memberships</name>
+    <connectorRef type="ConnectorType">
+        <filter>
+            <q:text>c:connectorType = "com.evolveum.polygon.connector.ldap.ad.AdLdapConnector"</q:text>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3">
+        <icfc:configurationProperties xmlns:ad="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.ad.AdLdapConnector">
+            <ad:host>dc01.corp.lab</ad:host>
+            <ad:port>636</ad:port>
+            <ad:baseContext>DC=corp,DC=lab</ad:baseContext>
+            <ad:connectionSecurity>ssl</ad:connectionSecurity>
+            <ad:managedAssociationPairs>"user"+memberOf -# "group"+member</ad:managedAssociationPairs>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+    <schemaHandling>
+        <objectType>
+            <kind>account</kind>
+            <intent>default</intent>
+            <default>true</default>
+            <delineation>
+                <objectClass>ri:user</objectClass>
+                <baseContext>
+                    <objectClass>ri:organizationalUnit</objectClass>
+                    <filter><q:text>attributes/dn = "OU=Corp,DC=corp,DC=lab"</q:text></filter>
+                </baseContext>
+                <baseContextClassificationUse>required</baseContextClassificationUse>
+            </delineation>
+            <focus><type>UserType</type></focus>
+            <attribute>
+                <ref>ri:sAMAccountName</ref>
+                <correlator/>
+                <inbound>
+                    <name>Match the HR employee number</name>
+                    <strength>weak</strength>
+                    <target><path>name</path></target>
+                </inbound>
+            </attribute>
+            <synchronization>
+                <reaction>
+                    <situation>linked</situation>
+                    <actions><synchronize/></actions>
+                </reaction>
+                <reaction>
+                    <situation>unlinked</situation>
+                    <actions><link/></actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+        <!-- Link the two existing groups to their payment roles before importing users. -->
+        <objectType>
+            <kind>entitlement</kind>
+            <intent>payment</intent>
+            <delineation>
+                <objectClass>ri:group</objectClass>
+                <baseContext>
+                    <objectClass>ri:organizationalUnit</objectClass>
+                    <filter><q:text>attributes/dn = "OU=Groups,OU=Corp,DC=corp,DC=lab"</q:text></filter>
+                </baseContext>
+                <filter>
+                    <q:text>attributes/cn = "Payments-Initiate" or attributes/cn = "Payments-Approve"</q:text>
+                </filter>
+                <baseContextClassificationUse>required</baseContextClassificationUse>
+            </delineation>
+            <focus><type>RoleType</type></focus>
+        </objectType>
+        <associationType>
+            <name>paymentMembership</name>
+            <subject>
+                <objectType>
+                    <kind>account</kind>
+                    <intent>default</intent>
+                </objectType>
+                <association>
+                    <ref>ri:paymentGroup</ref>
+                    <sourceAttributeRef>ri:group</sourceAttributeRef>
+                    <outbound>
+                        <name>Payment role memberships</name>
+                        <strength>strong</strength>
+                        <expression>
+                            <associationConstruction>
+                                <objectRef>
+                                    <ref>ri:group</ref>
+                                    <mapping>
+                                        <expression><associationFromLink/></expression>
+                                    </mapping>
+                                </objectRef>
+                            </associationConstruction>
+                        </expression>
+                    </outbound>
+                    <tolerant>false</tolerant>
+                </association>
+            </subject>
+            <object>
+                <objectType>
+                    <kind>entitlement</kind>
+                    <intent>payment</intent>
+                </objectType>
+            </object>
+        </associationType>
+    </schemaHandling>
+    <capabilities>
+        <configured>
+            <cap:create><cap:enabled>false</cap:enabled></cap:create>
+            <cap:delete><cap:enabled>false</cap:enabled></cap:delete>
+        </configured>
+    </capabilities>
+</resource>
