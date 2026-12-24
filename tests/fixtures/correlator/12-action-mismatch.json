@@ -1,0 +1,46 @@
+{
+  "name": "12-action-mismatch",
+  "why": "audit says remove, AD says add",
+  "service_account": "S-1-5-21-0-0-0-1105",
+  "window_base_s": 120,
+  "max_clock_offset_s": 3,
+  "evaluated_at": "2026-12-21T11:00:00Z",
+  "midpoint_audit": {
+    "readable": true,
+    "records": [
+      {
+        "source_kind": "midpoint",
+        "source_id": "mp-audit-0015",
+        "event_time": "2026-12-21T10:00:05Z",
+        "action": "remove",
+        "group": "S-1-5-21-0-0-0-1201",
+        "member": "S-1-5-21-0-0-0-1112",
+        "actor": "midpoint:administrator",
+        "channel": "certification",
+        "decision_ref": "SYN-DEC-1"
+      }
+    ]
+  },
+  "ad_events": [
+    {
+      "source_kind": "ad",
+      "source_id": "dc01:1015",
+      "event_time": "2026-12-21T10:00:00Z",
+      "action": "add",
+      "group": "S-1-5-21-0-0-0-1201",
+      "member": "S-1-5-21-0-0-0-1112",
+      "actor": "S-1-5-21-0-0-0-1105",
+      "host": "dc01",
+      "record_id": 1015
+    }
+  ],
+  "expected": {
+    "verdicts": [
+      {
+        "source_id": "dc01:1015",
+        "verdict": "UNMATCHED_SERVICE_ACCOUNT"
+      }
+    ],
+    "gaps": []
+  }
+}
