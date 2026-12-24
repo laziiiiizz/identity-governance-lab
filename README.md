@@ -31,11 +31,12 @@ flowchart LR
 
 ## How I know it works
 
-- **53 tests**, including a check that every committed evidence bundle still matches its `SHA256SUMS`.
+- **131 tests**, including a check that every committed evidence bundle still matches its `SHA256SUMS`.
 - **Separation of duties.** The loader tries to give an Accounts Payable Clerk the approver role and fails unless midPoint refuses it with HTTP 409.
 - **Review routing.** Config tests require that reviews go to the team manager, never to the holder, and to the administrator only when no manager is found.
 - **The revoke reaches AD and stays gone.** The live run above, with the timed membership checks in the [AD proof bundle](evidence/ad-proof/).
 - **No false "removed".** The bundle marks a revoke removed only when four AD checks in time order show it held, gone, and still gone twice. Tests cover out-of-order, missing and never-held cases.
+- **Not yet re-runnable.** The midPoint results under Status (48 of 48, the 409 refusal, no duplicates on re-import) were seen in the live lab, but their raw exports were not kept. Only the AD proof bundle is committed.
 
 ## Bugs found along the way
 
@@ -98,6 +99,37 @@ uv run python -m evidence_pack.package --hr hr/employees.csv `
 ```
 
 Each export's own report uses the same access snapshot twice. Use the final command above to compare the original population with the post-remediation assignments. The export reads current direct assignments to the two payment roles. Check the population against the campaign scope, which excludes the administrator as a holder. The sample report uses separate synthetic inputs.
+
+## Checking AD group changes against approvals
+
+The Hybrid Homelab collects the domain controller's group change events in Loki. `evidence_pack.detect` reads them, compares each one with the midPoint audit and sends an alert for a change nobody approved.
+
+| Verdict | Meaning | Alert |
+|---|---|---|
+| `AUTHORIZED` | midPoint's account made it, and an audit record with a review decision matches action, group, member and time | no |
+| `UNAUTHORIZED_ACTOR` | Another account made it, even if an approval exists | yes |
+| `UNMATCHED_SERVICE_ACCOUNT` | midPoint's account made it, but no approval matches | yes |
+| `PENDING` | The matching window (120 s plus the measured clock offset) is still open | not yet |
+| `INCOMPLETE_EVIDENCE` | The audit export is missing, too short or has unreadable rows | yes |
+
+```powershell
+.\scripts\Export-MidpointAudit.ps1 -OutFile "$run\audit.jsonl" -From 2026-12-23T00:00:00Z -To 2026-12-23T02:00:00Z
+uv run python -m evidence_pack.sid_map --users "$run/users.json" --roles "$run/roles.json" --sids "$run/sids.csv" --out "$run/mappings.json"
+uv run python -m evidence_pack.midpoint_audit --export "$run/audit.jsonl" --mappings "$run/mappings.json" `
+  --from 2026-12-23T00:00:00Z --to 2026-12-23T02:00:00Z --out "$run/audit.json"
+uv run python -m evidence_pack.detect --loki http://127.0.0.1:3100 --alertmanager http://127.0.0.1:9093 `
+  --audit "$run/audit.json" --state "$run/state.json" --service-account <SID of midPoint's AD account> --clock-offset 1
+```
+
+Make `sids.csv` on the domain controller:
+
+```powershell
+@(Get-ADUser -Filter * | Select-Object @{n='Kind';e={'user'}}, @{n='Name';e={$_.SamAccountName}}, SID) +
+@(Get-ADGroup -Filter 'Name -like "Payments-*"' | Select-Object @{n='Kind';e={'group'}}, Name, SID) |
+    Export-Csv -NoTypeInformation sids.csv
+```
+
+Tested with synthetic events and audit records on the Homelab's local replay stack. **Not yet proven:** the audit export has not run against a live midPoint 4.11.1, so the table format and the name of the review reference are assumptions. If the reference is named differently, approved changes raise `UNMATCHED_SERVICE_ACCOUNT` alerts rather than passing unseen. `--watch` limits the check to named groups; without it every group is checked.
 
 ## Run locally
 

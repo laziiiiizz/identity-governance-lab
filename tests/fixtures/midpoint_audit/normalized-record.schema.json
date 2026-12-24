@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:identity-governance-lab:normalized-record:1",
+  "title": "Normalized identity-change record",
+  "description": "One AD group-membership change or one midPoint audit delta, mapped to the fields in 'Event normalization' of the Hybrid-Homelab detection-stack ADR (0001).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_kind", "source_id", "event_time", "action", "group", "member", "actor"],
+  "properties": {
+    "source_kind": {"enum": ["ad", "midpoint"]},
+    "source_id": {
+      "type": "string",
+      "description": "ad: '<host>:<EventRecordID>'; midpoint: the audit event identifier",
+      "pattern": "^(?:[a-z0-9][a-z0-9-]{0,62}:[0-9]{1,20}|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+    },
+    "event_time": {
+      "type": "string",
+      "description": "UTC, RFC 3339 with Z. ad: TimeCreated; midpoint: audit timestamp. Not yet corrected for clock offset.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "action": {"enum": ["add", "remove"], "description": "ad: 4728/4732/4756 add, 4729/4733/4757 remove"},
+    "group": {"$ref": "#/$defs/sid", "description": "AD group SID (midpoint: read from the resource shadow)"},
+    "member": {"$ref": "#/$defs/sid", "description": "member's AD account SID"},
+    "actor": {"type": "string", "minLength": 1, "maxLength": 256, "description": "ad: SubjectUserSid; midpoint: initiator"},
+    "host": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$", "description": "ad only: lower-case DC host"},
+    "record_id": {"type": "integer", "minimum": 0, "description": "ad only: EventRecordID, for gap checks"},
+    "channel": {"type": "string", "maxLength": 256, "description": "midpoint only: audit channel"},
+    "decision_ref": {"type": "string", "maxLength": 256, "description": "midpoint only: id of the review decision the delta carries out"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"source_kind": {"const": "ad"}}},
+      "then": {"required": ["host", "record_id"], "not": {"anyOf": [{"required": ["channel"]}, {"required": ["decision_ref"]}]}}
+    },
+    {
+      "if": {"properties": {"source_kind": {"const": "midpoint"}}},
+      "then": {"not": {"anyOf": [{"required": ["host"]}, {"required": ["record_id"]}]}}
+    }
+  ],
+  "$defs": {
+    "sid": {"type": "string", "pattern": "^S-1-[0-9]+(-[0-9]+){1,14}$"}
+  }
+}

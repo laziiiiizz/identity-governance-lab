@@ -1,0 +1,68 @@
+{
+  "name": "10-replayed-duplicate",
+  "why": "the same AD event and the same audit record arrive twice: one verdict",
+  "service_account": "S-1-5-21-0-0-0-1105",
+  "window_base_s": 120,
+  "max_clock_offset_s": 3,
+  "evaluated_at": "2026-12-21T11:00:00Z",
+  "midpoint_audit": {
+    "readable": true,
+    "records": [
+      {
+        "source_kind": "midpoint",
+        "source_id": "mp-audit-0010",
+        "event_time": "2026-12-21T10:00:05Z",
+        "action": "add",
+        "group": "S-1-5-21-0-0-0-1201",
+        "member": "S-1-5-21-0-0-0-1112",
+        "actor": "midpoint:administrator",
+        "channel": "certification",
+        "decision_ref": "SYN-DEC-1"
+      },
+      {
+        "source_kind": "midpoint",
+        "source_id": "mp-audit-0010",
+        "event_time": "2026-12-21T10:00:05Z",
+        "action": "add",
+        "group": "S-1-5-21-0-0-0-1201",
+        "member": "S-1-5-21-0-0-0-1112",
+        "actor": "midpoint:administrator",
+        "channel": "certification",
+        "decision_ref": "SYN-DEC-1"
+      }
+    ]
+  },
+  "ad_events": [
+    {
+      "source_kind": "ad",
+      "source_id": "dc01:1010",
+      "event_time": "2026-12-21T10:00:00Z",
+      "action": "add",
+      "group": "S-1-5-21-0-0-0-1201",
+      "member": "S-1-5-21-0-0-0-1112",
+      "actor": "S-1-5-21-0-0-0-1105",
+      "host": "dc01",
+      "record_id": 1010
+    },
+    {
+      "source_kind": "ad",
+      "source_id": "dc01:1010",
+      "event_time": "2026-12-21T10:00:00Z",
+      "action": "add",
+      "group": "S-1-5-21-0-0-0-1201",
+      "member": "S-1-5-21-0-0-0-1112",
+      "actor": "S-1-5-21-0-0-0-1105",
+      "host": "dc01",
+      "record_id": 1010
+    }
+  ],
+  "expected": {
+    "verdicts": [
+      {
+        "source_id": "dc01:1010",
+        "verdict": "AUTHORIZED"
+      }
+    ],
+    "gaps": []
+  }
+}
