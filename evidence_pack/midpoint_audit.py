@@ -15,14 +15,17 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 SID = re.compile(r"^S-1-[0-9]+(-[0-9]+){1,14}$")
 SOURCE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-# Not yet confirmed on a live midPoint; without a match a record authorizes nothing
+# midPoint 4.11.1 writes no such reference for a review; see _review_case
 DECISION_REF_NAMES = ("certificationCase", "certificationCampaign", "case")
+TAKES_ACCESS_AWAY = ("revoke", "reduce")
+# midPoint stamps the case just after the removal (32 ms live)
+REMEDY_LIMIT = timedelta(seconds=10)
 
 
 @dataclass
@@ -56,6 +59,22 @@ def _decision_ref(refs: list[dict[str, Any]], names: tuple[str, ...]) -> str | N
     return None
 
 
+def _review_case(row: dict[str, Any], user: str, role: str) -> str | None:
+    """The one review case behind this removal, or None."""
+    if not row.get("taskOid"):
+        return None
+    removed_at = datetime.fromisoformat(str(row["timestamp"]))
+    fitting = [
+        f"certificationCase:{case['campaignOid']}/{case['caseId']}"
+        for case in _as_list(row.get("reviewCases"))
+        if (case.get("userOid"), case.get("roleOid")) == (user, role)
+        and str(case.get("outcome") or "").rpartition("#")[2] in TAKES_ACCESS_AWAY
+        and case.get("remediedAt")
+        and timedelta(0) <= datetime.fromisoformat(case["remediedAt"]) - removed_at <= REMEDY_LIMIT
+    ]
+    return fitting[0] if len(fitting) == 1 else None
+
+
 def _delta(raw: Any) -> dict[str, Any]:
     if isinstance(raw, dict):
         d = raw
@@ -76,7 +95,9 @@ def _changes(delta: dict[str, Any]) -> list[tuple[str, str]]:
         if mod not in ("add", "delete"):
             raise ValueError(f"assignment {mod or 'unknown'} delta is not supported")
         for value in _as_list(item.get("value")):
-            ref = value.get("targetRef") if isinstance(value, dict) else None
+            ref = None
+            if isinstance(value, dict):
+                ref = value.get("c:targetRef") or value.get("targetRef")
             if not isinstance(ref, dict) or not ref.get("oid"):
                 raise ValueError("assignment value without targetRef oid")
             if str(ref.get("type", "RoleType")).split(":")[-1] == "RoleType":
@@ -139,7 +160,8 @@ def parse(
                         raise ValueError(f"role {role} has no group SID in the mapping")
                     if user not in users:
                         raise ValueError(f"user {user} has no account SID in the mapping")
-                    found.append((action, roles[role], users[user]))
+                    case = _review_case(row, user, role) if action == "remove" else None
+                    found.append((action, roles[role], users[user], case or ""))
         except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc:
             res.rejected.append({"event": where, "reason": str(exc)})
             continue
@@ -147,7 +169,7 @@ def parse(
             res.skipped += 1
             continue
         ref = _decision_ref(_as_list(row.get("refs")), decision_ref_names)
-        for i, (action, group, member) in enumerate(sorted(set(found))):
+        for i, (action, group, member, case) in enumerate(sorted(set(found))):
             rec: dict[str, Any] = {
                 "source_kind": "midpoint",
                 "source_id": eid if len(set(found)) == 1 else f"{eid}:{i + 1}",
@@ -159,8 +181,8 @@ def parse(
             }
             if row.get("channel"):
                 rec["channel"] = str(row["channel"])[:256]
-            if ref:
-                rec["decision_ref"] = ref[:256]
+            if decision := ref or case:
+                rec["decision_ref"] = decision[:256]
             res.records.append(rec)
     return res
 

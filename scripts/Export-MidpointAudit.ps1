@@ -5,6 +5,8 @@
 .DESCRIPTION
     midPoint's REST interface documents no audit search, so this reads the native audit tables
     (ma_audit_event, ma_audit_delta, ma_audit_ref) through psql in the midpoint_data container.
+    The audit log does not say which review decision caused a removal, so each event on a user
+    also carries that user's completed review cases (m_access_cert_case).
     It reads only; nothing is written to midPoint or its database.
 .EXAMPLE
     .\scripts\Export-MidpointAudit.ps1 -OutFile evidence\run1\midpoint-audit.jsonl -From 2026-12-23T00:00:00Z -To 2026-12-23T02:00:00Z
@@ -20,8 +22,7 @@ $ErrorActionPreference = "Stop"
 if (Test-Path -LiteralPath $OutFile) { throw "$OutFile exists; exports are never overwritten" }
 if ([DateTime]::Parse($To) -le [DateTime]::Parse($From)) { throw "-To must be after -From" }
 
-# One row per event; deltas and refs nested. The delta is assumed to be stored as UTF-8 JSON text;
-# convert_from fails loudly if it is not (see README, unverified).
+# One row per event; convert_from stops if a delta is not UTF-8
 $sql = @"
 SELECT json_build_object(
   'id', e.id,
@@ -34,7 +35,13 @@ SELECT json_build_object(
     FROM ma_audit_delta d WHERE d.recordId = e.id AND d.timestamp = e.timestamp), '[]'::json),
   'refs', COALESCE((SELECT json_agg(json_build_object('name', r.name, 'targetOid', r.targetOid,
       'targetType', r.targetType) ORDER BY r.id)
-    FROM ma_audit_ref r WHERE r.recordId = e.id AND r.timestamp = e.timestamp), '[]'::json))
+    FROM ma_audit_ref r WHERE r.recordId = e.id AND r.timestamp = e.timestamp), '[]'::json),
+  'reviewCases', COALESCE((SELECT json_agg(json_build_object('campaignOid', c.ownerOid, 'caseId', c.cid,
+      'userOid', c.objectRefTargetOid, 'roleOid', c.targetRefTargetOid, 'outcome', c.outcome,
+      'remediedAt', to_char(c.remediedTimestamp AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'))
+      ORDER BY c.ownerOid, c.cid)
+    FROM m_access_cert_case c WHERE c.objectRefTargetOid = e.targetOid
+      AND c.remediedTimestamp IS NOT NULL), '[]'::json))
 FROM ma_audit_event e
 WHERE e.timestamp >= :'from' AND e.timestamp < :'to'
 ORDER BY e.timestamp, e.id;
