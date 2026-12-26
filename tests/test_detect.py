@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -169,6 +170,42 @@ def test_an_alert_survives_an_alertmanager_outage_without_a_heartbeat(cfg: Confi
     assert len(lab.beats) == 1
 
 
+def test_an_alert_outlives_an_alertmanager_outage_of_more_than_a_day(cfg: Config) -> None:
+    write_audit(cfg)
+    lab = Lab(line(actor=ADMIN))
+    lab.alertmanager_up = False
+    with pytest.raises(DetectError):
+        run_once(cfg, LATER, lab)
+    lab.alertmanager_up, lab.lines = True, []
+    back = LATER + timedelta(hours=30)
+    run_once(cfg, back, lab)
+    assert [a["labels"]["event_record_id"] for a in lab.posts[0]] == ["1"]
+    assert datetime.fromisoformat(lab.posts[0][0]["endsAt"]) > back
+
+
+def test_an_alert_closed_during_the_outage_is_not_reopened(cfg: Config) -> None:
+    write_audit(cfg, to=T0)
+    lab = Lab(line())
+    lab.alertmanager_up = False
+    with pytest.raises(DetectError):
+        run_once(cfg, LATER, lab)
+    write_audit(cfg, approval())
+    with pytest.raises(DetectError):
+        run_once(cfg, LATER + timedelta(minutes=1), lab)
+    lab.alertmanager_up, lab.lines = True, []
+    back = LATER + timedelta(minutes=2)
+    run_once(cfg, back, lab)
+    assert all(datetime.fromisoformat(a["endsAt"]) <= back for post in lab.posts for a in post)
+
+
+def test_a_delivered_alert_keeps_its_end_time(cfg: Config) -> None:
+    write_audit(cfg)
+    lab = Lab(line(actor=ADMIN))
+    run_once(cfg, LATER, lab)
+    run_once(cfg, LATER + timedelta(hours=1), lab)
+    assert lab.posts[0][0]["endsAt"] == lab.posts[1][0]["endsAt"]
+
+
 def test_open_alerts_are_sent_again_with_the_same_identity(cfg: Config) -> None:
     write_audit(cfg)
     lab = Lab(line(actor=ADMIN))
@@ -233,3 +270,26 @@ def test_the_command_fails_when_loki_is_down(cfg: Config, capsys: pytest.Capture
     argv += ["--service-account", SVC, "--clock-offset", "3"]
     assert main(argv) == 1
     assert "run failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("since", "expected"),
+    [
+        (None, LATER - detect.LOOKBACK),
+        (T0, T0),
+        (LATER - timedelta(days=3), LATER - detect.LOOKBACK),
+    ],
+)
+def test_since_only_ever_shortens_the_lookback(
+    cfg: Config, since: datetime | None, expected: datetime
+) -> None:
+    write_audit(cfg)
+    asked: list[str] = []
+    lab = Lab()
+
+    def spy(method: str, url: str, **kwargs):
+        asked.append(url)
+        return lab(method, url, **kwargs)
+
+    run_once(replace(cfg, since=since), LATER, spy)
+    assert f"start={int(expected.timestamp() * 1e9)}&" in asked[0]

@@ -62,6 +62,7 @@ class Config:
     clock_offset_s: float
     watch: frozenset[str] = frozenset()
     tenant: str | None = None
+    since: datetime | None = None
 
 
 def request(
@@ -122,11 +123,15 @@ def load_audit(path: Path) -> Audit:
         return Audit(readable=False)
 
 
-def load_state(path: Path) -> dict[str, dict[str, Any]]:
+def load_state(path: Path) -> dict[str, Any]:
     if not path.exists():
-        return {"used": {}, "alerts": {}}
+        return {"used": {}, "alerts": {}, "unsent": []}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {"used": dict(data["used"]), "alerts": dict(data["alerts"])}
+    return {
+        "used": dict(data["used"]),
+        "alerts": dict(data["alerts"]),
+        "unsent": list(data.get("unsent", [])),
+    }
 
 
 def save_state(path: Path, state: Mapping[str, Any]) -> None:
@@ -137,9 +142,10 @@ def save_state(path: Path, state: Mapping[str, Any]) -> None:
 
 def read_changes(cfg: Config, now: datetime, req: Request) -> list[tuple[str, str]]:
     query = f'{{source="windowsevent", event_id=~"{"|".join(ACTIONS)}"}}'
+    start = max(now - LOOKBACK, cfg.since) if cfg.since else now - LOOKBACK
     params = {
         "query": query,
-        "start": str(int((now - LOOKBACK).timestamp() * 1e9)),
+        "start": str(int(start.timestamp() * 1e9)),
         "end": str(int(now.timestamp() * 1e9)),
         "limit": str(QUERY_LIMIT),
     }
@@ -202,6 +208,7 @@ def _unreadable_alert(host: str, line: str, now: datetime) -> tuple[str, dict]:
 def run_once(cfg: Config, now: datetime, req: Request = request) -> dict[str, int]:
     state = load_state(cfg.state)
     used, alerts = state["used"], state["alerts"]
+    known, unsent = set(alerts), set(state["unsent"])
     approved = {entry["change"] for entry in used.values()}
 
     records: dict[str, dict] = {}
@@ -242,17 +249,24 @@ def run_once(cfg: Config, now: datetime, req: Request = request) -> dict[str, in
         for key, alert in alerts.items():
             if key.startswith(f"{finding.source_id}|") and key != current:
                 alert["endsAt"] = min(alert["endsAt"], now.isoformat())
+                unsent.discard(key)
         if finding.verdict in ALERTING:
             alerts.setdefault(
                 current,
                 _verdict_alert(record, event_ids[finding.source_id], finding.verdict, now),
             )
+    unsent |= set(alerts) - known
+    # Start the hold at delivery, so an outage can't expire an alert
+    for key in unsent:
+        alerts[key]["endsAt"] = (now + HOLD).isoformat()
+    state["unsent"] = sorted(unsent)
     state["used"] = {k: v for k, v in used.items() if parse_time(v["at"]) > now - 2 * LOOKBACK}
     save_state(cfg.state, state)
 
     # Alertmanager forgets alerts when it restarts, so every open alert is sent on every run
     if alerts:
         req("POST", f"{cfg.alertmanager}/api/v2/alerts", body=list(alerts.values()))
+    state["unsent"] = []
     state["alerts"] = {k: a for k, a in alerts.items() if parse_time(a["endsAt"]) > now}
     save_state(cfg.state, state)
 
@@ -276,6 +290,13 @@ def _sid(value: str) -> str:
     return value
 
 
+def _time(value: str) -> datetime:
+    try:
+        return parse_time(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"not a time with a zone: {value!r}") from exc
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--loki", required=True)
@@ -290,6 +311,9 @@ def main(argv: list[str] | None = None) -> int:
         "--watch", type=_sid, action="append", default=[], help="group SID; default is every group"
     )
     parser.add_argument("--tenant", help="Loki tenant, only when multi-tenancy is on")
+    parser.add_argument(
+        "--since", type=_time, help="ignore changes before this time, such as the first setup"
+    )
     parser.add_argument("--every", type=float, help="seconds between runs; omit to run once")
     args = parser.parse_args(argv)
     if args.clock_offset < 0:
@@ -303,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
         clock_offset_s=args.clock_offset,
         watch=frozenset(args.watch),
         tenant=args.tenant,
+        since=args.since,
     )
     while True:
         code = 0

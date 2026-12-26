@@ -129,7 +129,7 @@ Make `sids.csv` on the domain controller:
     Export-Csv -NoTypeInformation sids.csv
 ```
 
-Tested with synthetic events and audit records on the Homelab's local replay stack. **Not yet proven:** the audit export has not run against a live midPoint 4.11.1, so the table format and the name of the review reference are assumptions. If the reference is named differently, approved changes raise `UNMATCHED_SERVICE_ACCOUNT` alerts rather than passing unseen. `--watch` limits the check to named groups; without it every group is checked.
+Run live on 2026-12-25 against midPoint 4.11.1 and a domain controller on Azure: 0 of 20 unapproved changes missed and 0 false alerts on 21 approved removals ([Homelab evidence](https://github.com/laziiiiizz/hybrid-homelab/tree/main/docs/evidence/detection-drill-2026-12-25)). midPoint's audit row does not name the review, so the export reads the decision from the certification case. The run had no approved additions: a review can only remove access, so an addition made by midPoint raises `UNMATCHED_SERVICE_ACCOUNT`. `--since` skips changes made before the check started, such as the first setup. `--watch` limits the check to named groups; without it every group is checked.
 
 ## Run locally
 
